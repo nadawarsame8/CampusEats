@@ -1,12 +1,36 @@
 # CampusEats
 
-A small ordering app for the campus cafe, and the shared codebase for the
-CS3616 refactoring coursework.
+CampusEats is a small Python ordering app for a campus cafe. This repository is my CS3616 AI-Assisted Refactoring coursework. The starter code comes from the CS3616 CampusEats repository. My work is in `campuseats/receipt.py`.
 
-The test suite passes as shipped. Coverage on the individual modules is **thin by
-design**, and several modules carry genuine software-engineering issues. Your job
-is to analyse your **assigned** module with the tools, then refactor it without
-changing what it does.
+## What I did
+
+I refactored `campuseats/receipt.py` without changing its behaviour. The work was done with OpenCode and Google Gemini 3.5 Flash Lite under my direction. I reviewed the diffs and checked the final code against the original.
+
+The four refactorings were:
+
+1. Extracted the member discount, promo and footer logic from `format_receipt` into small helper functions.
+2. Replaced magic numbers with named constants for the spend thresholds, column widths and discount values.
+3. Removed duplicated money and total line formatting by adding shared `_format_money` and `_total_line` helpers.
+4. Removed the unused `_unused_divider` function and simplified `receipt_width` and the menu lookup in `receipt_for`.
+
+## Results
+
+| Check | Before | After |
+| --- | --- | --- |
+| Ruff findings | 11 | 0 |
+| Highest Radon complexity | C (11) | A (4) |
+| Branch coverage for `receipt.py` | 43% | 59% |
+| Test suite | 26 passed | 26 passed |
+
+Package branch coverage moved from 58% to 61%. The full test suite passed after every refactoring. I also compared 1,266 sampled outputs between the original and final code, and they matched.
+
+## What stayed the same
+
+The refactoring did not change any output, threshold, discount rate or formatting. The following issues were left alone because they are outside the scope of a behaviour-preserving refactoring:
+
+- `format_line` has a docstring that says 20 columns, but the code and tests use 12.
+- `receipt_width` is not used by `format_line`.
+- `format_receipt` still contains pricing rules as well as receipt formatting.
 
 ## Setup
 
@@ -14,46 +38,24 @@ changing what it does.
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-pytest -v
 ```
 
-## Layout
+## Run the tests and tools
 
-```
-campuseats/
-  app.py          # application wiring — calls into every module (a real caller)
-  cart.py         # shopping cart — calls pricing, menu, discounts
-  cli.py          # tiny command-line front end — calls app
-  menu.py         # menu data and item lookups
-  pricing.py      # order totals, member tiers, promo codes
-  discounts.py    # discount rules per customer type
-  loyalty.py      # loyalty points and membership tiers
-  receipt.py      # receipt formatting
-  inventory.py    # stock tracking and restock logic
-  delivery.py     # delivery fees and dispatch estimates
-tests/            # the passing suite (thin coverage on the modules above)
+```bash
+pytest -q
+ruff check campuseats/receipt.py
+radon cc -s campuseats/receipt.py
+pytest --cov=campuseats --cov-branch
 ```
 
-## Your assigned module
+## Project layout
 
-Your module is assigned by **student ID mod 6** — you do not choose it:
+```
+campuseats/   application modules
+tests/        pytest suite
+```
 
-| ID mod 7 | Module |
-|---|---|
-| 0 | `campuseats/pricing.py` |
-| 1 | `campuseats/discounts.py` |
-| 2 | `campuseats/receipt.py` |
-| 3 | `campuseats/loyalty.py` |
-| 4 | `campuseats/menu.py` |
-| 5 | `campuseats/inventory.py` |
+## Evidence
 
-Run the **three core tools** on your module — `ruff`, `radon` and `pytest-cov` —
-**before and after** your refactoring, and save each tool's output. Working out
-which of their findings actually matter for your module is part of the task.
-(`mypy` and `vulture` are also installed if you want to look further, but only the
-three core tools are required.)
-
-- **`CHECKLIST.html`** — the before-you-start → before-you-submit checklist. Start here.
-- **`Submission.docx`** — the Word report you fill in and hand back.
-
-Full requirements and marking criteria are in the Coursework Brief on Brightspace.
+The submission zip contains the completed report, the before and after tool output, the agent transcript and the local git history. This public repository contains only the code, tests and configuration needed to run the project.

@@ -13,3 +13,11 @@ _staff/
 
 # Generated submission bundle
 submission_ready/
+
+# Coursework submission files, kept locally for the submission zip
+Submission.docx
+agent_logs/
+CHECKLIST.html
+check_submission.sh
+receipt.diff
+coursework/
