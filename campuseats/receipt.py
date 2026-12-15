@@ -20,10 +20,6 @@ WELCOME_DISCOUNT = 2
 HALF_DISCOUNT_MULTIPLIER = 0.5
 
 
-def _unused_divider():
-    return "-" * 20
-
-
 def _format_money(value):
     return f"{value:.2f}"
 
@@ -97,7 +93,7 @@ def receipt_for(items):
     total = 0.0
     for item in items:
         key = item.lower()
-        price = MENU[key] if key in MENU else 0.0
+        price = MENU.get(key, 0.0)
         lines.append(format_line(item, price))
         total = total + price
     lines.append(_total_line(total))
@@ -105,7 +101,4 @@ def receipt_for(items):
 
 
 def receipt_width(w: int = None):
-    if w is None:
-        return 20
-    else:
-        return w
+    return 20 if w is None else w
