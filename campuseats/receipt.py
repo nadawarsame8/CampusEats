@@ -1,5 +1,7 @@
 """Receipt formatting."""
 
+# Receipt formatting module for the CampusEats refactoring exercise.
+
 from campuseats.menu import MENU
 
 HEADER = "=== CampusEats ==="
@@ -14,14 +16,7 @@ def format_line(name, price):
     return name.ljust(12) + " " + ("%.2f" % price).rjust(6)
 
 
-def format_receipt(items, prices, total, member=False, promo=None):
-    # God method: receipt formatting mixed with discount, promo and footer
-    # business logic -- a formatter that also does the pricing maths
-    lines = [HEADER]
-    i = 0
-    while i < len(items):
-        lines.append(format_line(items[i], prices[i]))
-        i = i + 1
+def _apply_member_discount(total, member, lines):
     grand = total
     if member:
         if total > 50:
@@ -33,20 +28,41 @@ def format_receipt(items, prices, total, member=False, promo=None):
         else:
             grand = total - total * 0.05
             lines.append("MEMBER 5%")
+    return grand
+
+
+def _apply_promo(grand, promo, lines):
     if promo == "WELCOME":
         grand = grand - 2
         lines.append("PROMO WELCOME")
     elif promo == "HALF":
         grand = grand * 0.5
         lines.append("PROMO HALF")
-    if grand < 0:
-        grand = 0.0
-        lines.append("ERROR: negative total")
-    lines.append("TOTAL" + " " + ("%.2f" % grand).rjust(6))
+    return grand
+
+
+def _append_footer(member, grand, lines):
     if member and grand > 30:
         lines.append("You earned a bonus on this order!")
     elif grand > 10:
         lines.append("Thanks for your order!")
+
+
+def format_receipt(items, prices, total, member=False, promo=None):
+    # God method: receipt formatting mixed with discount, promo and footer
+    # business logic -- a formatter that also does the pricing maths
+    lines = [HEADER]
+    i = 0
+    while i < len(items):
+        lines.append(format_line(items[i], prices[i]))
+        i = i + 1
+    grand = _apply_member_discount(total, member, lines)
+    grand = _apply_promo(grand, promo, lines)
+    if grand < 0:
+        grand = 0.0
+        lines.append("ERROR: negative total")
+    lines.append("TOTAL" + " " + ("%.2f" % grand).rjust(6))
+    _append_footer(member, grand, lines)
     return "\n".join(lines)
 
 
